@@ -38,7 +38,9 @@ def main():
     time.sleep(1)
     print("REST/gRPC/GraphQL started on configured private interfaces")
     # gRPC blocks (main thread, signal handling ok)
-    grpc_server.serve(port=50052, max_workers=10)
+    # Port 50000-50059 dicadangkan Hyper-V/WSL di Windows, jadi pakai 15052.
+    grpc_port = int(os.environ.get('AI_CORE_GRPC_PORT', 15052))
+    grpc_server.serve(port=grpc_port, max_workers=10)
 
 
 if __name__ == "__main__":

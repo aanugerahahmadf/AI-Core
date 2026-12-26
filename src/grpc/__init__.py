@@ -1,10 +1,10 @@
 """
 AI Core gRPC Package
-Wedding Flower Decoration App
+Timeless Florals - Florist Shop
 
 This package contains the gRPC server implementation for the AI Core service.
 It provides CBIR (Content-Based Image Retrieval) capabilities for the
-Wedding Flower Decoration App.
+Timeless Florals - Florist Shop.
 """
 
 import site, importlib.util, os, sys
@@ -22,4 +22,4 @@ for _base in site.getsitepackages() + [site.getusersitepackages()]:
         break
 
 __version__ = '2.0.0'
-__author__ = 'Wedding Flower Decoration App Team'
+__author__ = 'Timeless Florals - Florist Shop Team'

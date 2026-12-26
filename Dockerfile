@@ -1,4 +1,4 @@
-# Wedding CBIR AI Core (Python Flask) — CPU build without Laragon
+# Timeless Florals - Florist Shop AI Core (Python Flask) — CPU build without Laragon
 # Based on python:3.12 slim. PyTorch CPU wheel to keep image smaller.
 
 FROM python:3.12-slim-bookworm

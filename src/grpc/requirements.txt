@@ -1,5 +1,5 @@
 # AI Core gRPC Dependencies
-# Wedding Flower Decoration App
+# Timeless Florals - Florist Shop
 
 # gRPC
 grpcio>=1.50.0

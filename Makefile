@@ -1,5 +1,5 @@
 # ==============================================================================
-# Wedding CBIR AI Core — Makefile
+# Timeless Florals - Florist Shop AI Core — Makefile
 # ==============================================================================
 # Usage:
 #   make help          — tampilkan semua perintah
@@ -30,7 +30,7 @@ CSV_PATH   := data/dataset.csv
 
 help:
 	@echo.
-	@echo   Wedding CBIR AI Core
+	@echo   Timeless Florals - Florist Shop AI Core
 	@echo   =====================
 	@echo.
 	@echo   Setup:

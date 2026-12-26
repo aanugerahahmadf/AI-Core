@@ -1,6 +1,6 @@
 #!/bin/bash
 # Generate Python gRPC code from proto files
-# Wedding Flower Decoration App - AI Core
+# Timeless Florals - Florist Shop - AI Core
 
 set -e
 

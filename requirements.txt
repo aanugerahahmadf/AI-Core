@@ -1,4 +1,4 @@
-﻿# Wedding CBIR AI Core - Dependencies
+﻿# Timeless Florals - Florist Shop AI Core - Dependencies
 # Install: pip install -r requirements.txt
 
 # Deep Learning (ResNet50, EfficientNet, VGG16, FaceNet)

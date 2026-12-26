@@ -1,6 +1,6 @@
 """
 AI Core gRPC Generated Code Package
-Wedding Flower Decoration App
+Timeless Florals - Florist Shop
 
 This package contains the auto-generated gRPC code from proto files.
 Do not modify these files manually. Regenerate using generate_proto.sh.

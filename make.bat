@@ -1,6 +1,6 @@
 @echo off
 :: ==============================================================================
-:: Wedding CBIR AI Core — make.bat (Windows equivalent of Makefile)
+:: Timeless Florals - Florist Shop AI Core — make.bat (Windows equivalent of Makefile)
 :: ==============================================================================
 :: Usage:
 ::   make help          — tampilkan semua perintah
@@ -43,7 +43,7 @@ goto help
 :: ==============================================================================
 :help
 echo.
-echo   Wedding CBIR AI Core
+echo   Timeless Florals - Florist Shop AI Core
 echo   =====================
 echo.
 echo   Setup:

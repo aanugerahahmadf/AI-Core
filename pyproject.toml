@@ -1,7 +1,7 @@
 [project]
-name = "wedding-cbir"
-version = "2.0.1"
-description = "Content-Based Image Retrieval - Wedding Flower Decorations"
+name = "timeless-florals-ai-core"
+version = "1.0.0"
+description = "Content-Based Image Retrieval - Timeless Florals - Florist Shop"
 requires-python = ">=3.10"
 
 [tool.pytest.ini_options]

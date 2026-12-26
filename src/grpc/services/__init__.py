@@ -1,6 +1,6 @@
 """
 AI Core gRPC Services Package
-Wedding Flower Decoration App
+Timeless Florals - Florist Shop
 
 This package contains the gRPC service implementations for the AI Core.
 """

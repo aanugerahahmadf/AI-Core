@@ -1,13 +1,13 @@
 """
 AI Core gRPC Server Entry Point
-Wedding Flower Decoration App - CBIR gRPC Server
+Timeless Florals - Florist Shop - CBIR gRPC Server
 
 This is the main entry point for the AI Core gRPC server.
-It starts the gRPC server on the configured port (default: 50052).
+It starts the gRPC server on the configured port (default: 15052).
 
 Usage:
     python -m grpc.server
-    python -m grpc.server --port 50052 --workers 10
+    python -m grpc.server --port 15052 --workers 10
 """
 
 import os
@@ -66,7 +66,7 @@ class ApiKeyInterceptor(grpc.ServerInterceptor):
         )
 
 
-def create_server(port=50052, max_workers=10):
+def create_server(port=15052, max_workers=10):
     """Create and configure the gRPC server."""
     server = grpc.server(
         futures.ThreadPoolExecutor(max_workers=max_workers),
@@ -93,7 +93,7 @@ def create_server(port=50052, max_workers=10):
     return server
 
 
-def serve(port=50052, max_workers=10):
+def serve(port=15052, max_workers=10):
     """Start the gRPC server and wait for termination."""
     server = create_server(port, max_workers)
     server.start()
@@ -128,11 +128,11 @@ def serve(port=50052, max_workers=10):
 def main():
     """Main entry point."""
     parser = argparse.ArgumentParser(
-        description='AI Core gRPC Server - Wedding Flower Decoration App'
+        description='AI Core gRPC Server - Timeless Florals - Florist Shop'
     )
     parser.add_argument(
-        '--port', type=int, default=50052,
-        help='gRPC server port (default: 50052)'
+        '--port', type=int, default=15052,
+        help='gRPC server port (default: 15052)'
     )
     parser.add_argument(
         '--workers', type=int, default=10,

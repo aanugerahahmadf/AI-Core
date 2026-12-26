@@ -1,6 +1,6 @@
 """
 AI Core gRPC Service Implementation
-Wedding Flower Decoration App - CBIR gRPC Server
+Timeless Florals - Florist Shop - CBIR gRPC Server
 """
 
 import os
@@ -18,7 +18,7 @@ import grpc
 # bernama `generated` di dalam folder generated), lalu except-nya menelan
 # kegagalan itu dan mendefinisikan `class cbir_pb2: pass`. Akibatnya:
 #
-#   - server tetap start dan port 50052 tetap LISTENING,
+#   - server tetap start dan port 15052 tetap LISTENING,
 #   - tapi setiap method yang butuh membuat respons melempar
 #     "type object 'cbir_pb2' has no attribute 'CbirSearchResponse'",
 #   - yang di sisi klien terlihat sebagai gRPC code 2 (UNKNOWN), bukan
@@ -400,7 +400,7 @@ class CbirServiceServicer:
     # Semua helper di bawah WAJIB mengembalikan objek protobuf, bukan dict.
     # Sebelumnya seluruh method ini hanya `pass`, sehingga setiap RPC
     # mengembalikan None dan gRPC menolaknya di lapisan transport dengan
-    # "INTERNAL: Failed to serialize response!" -- port 50052 tetap LISTENING,
+    # "INTERNAL: Failed to serialize response!" -- port 15052 tetap LISTENING,
     # jadi dari luar terlihat sehat padahal semua panggilan gagal.
     def _create_search_response(self, results, search_time, total_results, error):
         response = cbir_pb2.CbirSearchResponse(
@@ -498,7 +498,7 @@ class CbirServiceServicer:
         return f"{round(bytes_val, precision)} {units[-1]}"
 
 
-def serve(port=50052, max_workers=10):
+def serve(port=15052, max_workers=10):
     """Start the gRPC server"""
     server = grpc.server(futures.ThreadPoolExecutor(max_workers=max_workers))
 
@@ -528,7 +528,7 @@ if __name__ == '__main__':
     import argparse
     
     parser = argparse.ArgumentParser(description='AI Core gRPC Server')
-    parser.add_argument('--port', type=int, default=50052, help='gRPC server port')
+    parser.add_argument('--port', type=int, default=15052, help='gRPC server port')
     parser.add_argument('--workers', type=int, default=10, help='Number of worker threads')
     
     args = parser.parse_args()

@@ -1,5 +1,5 @@
 ﻿"""
-Dekorasi Bunga Pernikahan / Wedding Flower Decorations CBIR AI Core Package
+Timeless Florals - Florist Shop CBIR AI Core Package
 This package contains the core AI modules for Content-Based Image Retrieval (CBIR)
 for the Dekorasi Bunga Pernikahan / Wedding Flower Decorations application.
 """
