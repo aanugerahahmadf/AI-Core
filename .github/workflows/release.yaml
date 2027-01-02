@@ -1,0 +1,178 @@
+name: Release & Package (AI-Core)
+
+on:
+  push:
+    tags:
+      - 'v*'
+      - 'ai-core-v*'
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Optional semver tag to create GitHub Release & publish GHCR package (e.g. v1.0.1)'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ai-core-release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  IMAGE_NAME: ghcr.io/${{ github.repository_owner }}/ai-core
+
+jobs:
+  prepare:
+    name: Validate release metadata
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+      version: ${{ steps.meta.outputs.version }}
+      should_release: ${{ steps.meta.outputs.should_release }}
+      prerelease: ${{ steps.meta.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Validate tag and version
+        id: meta
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_TAG: ${{ inputs.release_tag }}
+        run: |
+          python3 - <<'EOF'
+          import os, re, tomllib
+
+          ref_type = os.environ.get("REF_TYPE", "").strip()
+          ref_name = os.environ.get("REF_NAME", "").strip()
+          input_tag = os.environ.get("INPUT_TAG", "").strip()
+          raw_tag = ref_name if ref_type == "tag" else input_tag
+
+          should_release = False
+          prerelease = False
+          if raw_tag:
+              if not re.match(r"^(?:ai-core-)?v?[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$", raw_tag):
+                  raise SystemExit(f"Invalid release tag: {raw_tag}")
+              should_release = True
+              version = re.sub(r"^(?:ai-core-)?v?", "", raw_tag)
+              prerelease = bool(re.search(r"(?:^|[-.])(alpha|beta|rc)(?:[.-]|$)", raw_tag, re.I))
+          else:
+              with open("pyproject.toml", "rb") as f:
+                  version = tomllib.load(f)["project"]["version"]
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"tag={raw_tag}\n")
+              out.write(f"version={version}\n")
+              out.write(f"should_release={'true' if should_release else 'false'}\n")
+              out.write(f"prerelease={'true' if prerelease else 'false'}\n")
+          EOF
+
+  build-artifact:
+    name: Build release archive
+    needs: [prepare]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Create source tarball
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          mkdir -p dist
+          tar --exclude='.git' --exclude='dist' --exclude='__pycache__' -czf "dist/ai-core-${VERSION}.tar.gz" .
+          sha256sum "dist/ai-core-${VERSION}.tar.gz" > "dist/ai-core-${VERSION}.tar.gz.sha256"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ai-core-release
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 30
+
+  publish-package:
+    name: Publish container image (GHCR)
+    needs: [prepare, build-artifact]
+    if: needs.prepare.outputs.should_release == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    concurrency:
+      group: ai-core-ghcr-${{ needs.prepare.outputs.version }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push GHCR image
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+          PRERELEASE: ${{ needs.prepare.outputs.prerelease }}
+          IMAGE: ${{ env.IMAGE_NAME }}
+        run: |
+          IMAGE_LOWER="$(echo "$IMAGE" | tr '[:upper:]' '[:lower:]')"
+          docker buildx build \
+            --platform linux/amd64 \
+            --file Dockerfile \
+            --tag "${IMAGE_LOWER}:${VERSION}" \
+            $( [ "$PRERELEASE" != "true" ] && echo "--tag ${IMAGE_LOWER}:latest" ) \
+            --push \
+            --cache-from type=gha \
+            --cache-to type=gha,mode=max \
+            .
+
+  release:
+    name: Create GitHub Release
+    needs: [prepare, build-artifact, publish-package]
+    if: needs.prepare.outputs.should_release == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: ai-core-release
+          path: release-artifacts
+
+      - name: Generate release notes
+        env:
+          TAG: ${{ needs.prepare.outputs.tag }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+          IMAGE: ${{ env.IMAGE_NAME }}
+        run: |
+          IMAGE_LOWER="$(echo "$IMAGE" | tr '[:upper:]' '[:lower:]')"
+          cat > release-notes.md <<EOF
+          ## AI-Core Release (${TAG})
+
+          - Source archive: \`ai-core-${VERSION}.tar.gz\` (+ SHA-256 checksum)
+          - Container image (GHCR): \`${IMAGE_LOWER}:${VERSION}\`
+          EOF
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.prepare.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: AI-Core Release ${{ needs.prepare.outputs.tag }}
+          body_path: release-notes.md
+          draft: false
+          prerelease: ${{ needs.prepare.outputs.prerelease == 'true' }}
+          files: release-artifacts/*
+          generate_release_notes: true
